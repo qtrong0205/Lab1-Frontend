@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { authRequest } from "@/lib/auth-request";
+import { patchTaskInputSchema, taskIdSchema } from "@/lib/tasks";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -11,19 +11,9 @@ const json = (body: unknown, status = 200) =>
     headers: { "Cache-Control": "no-store" },
   });
 
-const idSchema = z.string().uuid();
-
-const patchSchema = z
-  .object({
-    title: z.string().trim().min(1).max(120).optional(),
-    is_done: z.boolean().optional(),
-  })
-  .strict()
-  .refine((value) => Object.keys(value).length > 0);
-
 async function getTaskId(context: RouteContext) {
   const { id } = await context.params;
-  return idSchema.safeParse(id);
+  return taskIdSchema.safeParse(id);
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
@@ -41,7 +31,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       return json({ error: "Dữ liệu JSON không hợp lệ" }, 400);
     }
 
-    const parsedBody = patchSchema.safeParse(body);
+    const parsedBody = patchTaskInputSchema.safeParse(body);
     if (!parsedBody.success) {
       return json({ error: "Dữ liệu cập nhật không hợp lệ" }, 400);
     }

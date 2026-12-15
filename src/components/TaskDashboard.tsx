@@ -10,6 +10,7 @@ import TaskForm from "./TaskForm";
 import TaskList from "./TaskList";
 import Icon from "./Icon";
 import { createClient } from "@/lib/supabase-browser";
+import { getTaskCounts, getVisibleTasks } from "@/lib/tasks";
 
 class ApiError extends Error {
   constructor(
@@ -300,34 +301,14 @@ export default function TaskDashboard() {
   };
 
   // Tính toán số lượng và tiến độ
-  const totalCount = tasks.length;
-  const completedCount = tasks.filter((t) => t.is_done).length;
-  const pendingCount = totalCount - completedCount;
-  const progressPercent =
-    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const { totalCount, completedCount, pendingCount, progressPercent } =
+    useMemo(() => getTaskCounts(tasks), [tasks]);
 
-  // Lọc và tìm kiếm
-  const filteredTasks = useMemo(() => {
-    let result = tasks.filter((t) => {
-      if (filter === "pending" && t.is_done) return false;
-      if (filter === "completed" && !t.is_done) return false;
-      const normalizedSearch = searchQuery.trim().toLowerCase();
-      if (
-        normalizedSearch &&
-        !t.title.toLowerCase().includes(normalizedSearch) &&
-        !(t.subject && t.subject.toLowerCase().includes(normalizedSearch))
-      ) {
-        return false;
-      }
-      return true;
-    });
-
-    if (sortAsc) {
-      result = [...result].reverse();
-    }
-
-    return result;
-  }, [tasks, filter, searchQuery, sortAsc]);
+  // Lọc, tìm kiếm và sắp xếp
+  const filteredTasks = useMemo(
+    () => getVisibleTasks(tasks, { filter, searchQuery, sortAsc }),
+    [tasks, filter, searchQuery, sortAsc]
+  );
 
   // Thống kê theo môn học
   const subjectStats = useMemo(() => {

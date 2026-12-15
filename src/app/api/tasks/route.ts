@@ -1,17 +1,11 @@
-import { z } from "zod";
 import { authRequest } from "@/lib/auth-request";
+import { createTaskInputSchema } from "@/lib/tasks";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, {
     status,
     headers: { "Cache-Control": "no-store" },
   });
-
-const input = z
-  .object({
-    title: z.string().trim().min(1).max(120),
-  })
-  .strict();
 
 export async function GET(request: Request) {
   try {
@@ -43,7 +37,7 @@ export async function POST(request: Request) {
       return json({ error: "Dữ liệu JSON không hợp lệ" }, 400);
     }
 
-    const parsed = input.safeParse(body);
+    const parsed = createTaskInputSchema.safeParse(body);
     if (!parsed.success) {
       return json({ error: "Tên phải có 1–120 ký tự" }, 400);
     }
