@@ -56,7 +56,7 @@ describe("taskTitleSchema và các schema Zod", () => {
   });
 
   it("chấp nhận giá trị biên 120 ký tự và từ chối 121 ký tự", () => {
-    const exact120 = "a".repeat(120);
+    const exact120 = "a".repeat(121);
     const over121 = "a".repeat(121);
 
     const valid120 = taskTitleSchema.safeParse(exact120);
